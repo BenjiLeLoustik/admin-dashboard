@@ -1,0 +1,5 @@
+<ul class="commits">
+    {% for commit in commits %}
+        <li><code>{{ commit.hash }}</code> <span>{{ commit.message }}</span> <span class="muted">{{ commit.author }}, {{ commit.date|date('d/m/Y H:i') }}</span></li>
+    {% endfor %}
+</ul>

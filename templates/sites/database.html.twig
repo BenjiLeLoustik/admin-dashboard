@@ -1,0 +1,81 @@
+{% extends 'sites/_layout.html.twig' %}
+
+{% set tab = 'database' %}
+
+{% block tab_content %}
+{% if database %}
+    <div class="database">
+        <nav class="card tables" aria-label="Tables">
+            <h2>{{ database.name }}</h2>
+            <p class="muted">{{ database.type }}, {{ database.server }}</p>
+            <a class="{{ query ? 'primary' : 'secondary' }}" href="{{ path('site_database_query', {domain: site.domain}) }}"{% if query %} aria-current="page"{% endif %}>Requête SQL</a>
+            {% if tables %}
+                <ul>
+                    {% for name in tables %}
+                        <li><a href="{{ path('site_database_index', {domain: site.domain, table: name}) }}"{% if name == table %} aria-current="page"{% endif %}>{{ name }}</a></li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="muted empty-line">Aucune table</p>
+            {% endif %}
+        </nav>
+
+        <div class="stack">
+            {% if query %}
+                <section class="card">
+                    <h2>Requête SQL</h2>
+                    <form method="post" action="{{ path('site_database_query', {domain: site.domain}) }}" class="fields spaced">
+                        <input type="hidden" name="_token" value="{{ csrf_token('site') }}">
+                        <div class="field">
+                            <label for="sql">Requête</label>
+                            <textarea id="sql" name="sql" rows="7" spellcheck="false" autocapitalize="none" autocomplete="off" required autofocus>
+{{ sql }}</textarea>
+                        </div>
+                        <label class="check"><input type="checkbox" name="write" value="1"> Autoriser les modifications (sans retour en arrière, gardé dans l’historique)</label>
+                        <div><button type="submit" class="primary" data-busy="Exécution…">Exécuter</button></div>
+                    </form>
+                </section>
+                {% if result %}
+                    <section class="card flush">
+                        <div class="card-head"><h2>Résultat</h2>{% if result.columns %}<span class="muted">{% if result.more %}200 premières lignes{% else %}{{ result.rows|length }} ligne{{ result.rows|length > 1 ? 's' }}{% endif %}</span>{% endif %}</div>
+                        {% include 'sites/_result.html.twig' %}
+                    </section>
+                {% endif %}
+            {% elseif table and result %}
+                <section class="card flush">
+                    <div class="card-head"><h2>{{ table }}</h2><span class="muted">{{ columns|length }} colonne{{ columns|length > 1 ? 's' }}</span></div>
+                    {% include 'sites/_result.html.twig' %}
+                    {% if pageNumber > 1 or result.more %}
+                        <div class="pager">
+                            {% set first = (pageNumber - 1) * constant('App\\Site\\Database\\SiteDatabase::PAGE_SIZE') %}
+                            <span class="muted">{% if result.rows %}Lignes {{ first + 1 }} à {{ first + result.rows|length }}{% else %}Aucune ligne{% endif %}</span>
+                            {% if pageNumber > 1 %}<a class="secondary" href="{{ path('site_database_index', {domain: site.domain, table: table, page: pageNumber - 1}) }}">Précédent</a>{% endif %}
+                            {% if result.more %}<a class="secondary" href="{{ path('site_database_index', {domain: site.domain, table: table, page: pageNumber + 1}) }}">Suivant</a>{% endif %}
+                        </div>
+                    {% endif %}
+                </section>
+                <section class="card flush">
+                    <div class="card-head"><h2>Structure</h2></div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead><tr><th scope="col">Colonne</th><th scope="col">Type</th><th scope="col">Vide autorisé</th></tr></thead>
+                            <tbody>{% for column in columns %}<tr><th scope="row">{{ column.name }}</th><td><code>{{ column.type }}</code></td><td>{{ column.nullable ? 'Oui' : 'Non' }}</td></tr>{% endfor %}</tbody>
+                        </table>
+                    </div>
+                </section>
+            {% else %}
+                <section class="card empty">
+                    <h2>{{ tables ? 'Choisis une table' : 'La base est vide' }}</h2>
+                    <p class="muted">{{ tables ? 'Son contenu et sa structure s’affichent ici.' : 'Lance les migrations depuis la vue d’ensemble pour créer les tables.' }}</p>
+                </section>
+            {% endif %}
+        </div>
+    </div>
+{% else %}
+    <section class="card empty">
+        <h2>Base indisponible</h2>
+        <p class="muted">L’administration se connecte avec le DATABASE_URL du site.</p>
+        <a class="secondary" href="{{ path('site_env', {domain: site.domain}) }}">Ouvrir la configuration</a>
+    </section>
+{% endif %}
+{% endblock %}

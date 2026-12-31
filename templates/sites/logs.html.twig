@@ -1,0 +1,28 @@
+{% extends 'sites/_layout.html.twig' %}
+
+{% set tab = 'logs' %}
+
+{% block scripts %}
+    {{ parent() }}
+    <script type="module" src="{{ asset('js/logs.js') }}"></script>
+{% endblock %}
+
+{% block tab_content %}
+{% if file %}
+    <div class="stack">
+        <form method="get" class="inline-form" id="log-form">
+            <label for="file">Fichier</label>
+            <select id="file" name="file">
+                {% for name in files %}<option{% if name == file %} selected{% endif %}>{{ name }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="secondary">Actualiser</button>
+        </form>
+        <pre class="log tall" id="site-log" tabindex="0" role="region" aria-label="{{ file }}">{{ log ?: 'Ce journal est vide.' }}</pre>
+    </div>
+{% else %}
+    <section class="card empty">
+        <h2>Aucun journal</h2>
+        <p class="muted">Le site n’a encore rien écrit dans {{ site.path }}/var/log.</p>
+    </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{# operations; domains: true = first column with the site, false = with the author #}
+{% if operations %}
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th scope="col">Opération</th>{% if domains %}<th scope="col">Site</th>{% endif %}<th scope="col">Résultat</th><th scope="col">Date</th>{% if not domains %}<th scope="col" class="wide-only">Par</th>{% endif %}</tr></thead>
+            <tbody>
+                {% for operation in operations %}
+                    <tr>
+                        <th scope="row"><a href="{{ path('site_operation', {id: operation.id}) }}">{{ operation.type.label }}</a>{% if operation.command %}<code class="commit" title="{{ operation.command }}">{{ operation.command }}</code>{% endif %}</th>
+                        {% if domains %}<td>{{ operation.domain }}</td>{% endif %}
+                        <td>{% include '_badge.html.twig' with {level: operation.status.level, label: operation.status.label} %}</td>
+                        <td class="nowrap">{{ operation.createdAt|date('d/m/Y H:i') }}</td>
+                        {% if not domains %}<td class="wide-only">{{ operation.author }}</td>{% endif %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <p class="muted empty-line">Aucune opération lancée depuis l’administration.</p>
+{% endif %}

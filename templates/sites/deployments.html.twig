@@ -1,0 +1,45 @@
+{% extends 'sites/_layout.html.twig' %}
+
+{% set tab = 'deployments' %}
+
+{% block tab_content %}
+<section class="card">
+    <div class="card-head">
+        <h2>Versions installées</h2>
+        {% if site.updatable %}
+            <form method="post" action="{{ path('site_update', {domain: site.domain}) }}" class="inline-form">
+                <input type="hidden" name="_token" value="{{ csrf_token('site') }}">
+                {% if site.neophp %}<label class="check"><input type="checkbox" name="migrations" value="1"> Avec les migrations</label>{% endif %}
+                <button type="submit" class="primary" data-busy="Lancement…"{% if active %} disabled{% endif %}>Mettre à jour</button>
+            </form>
+        {% endif %}
+    </div>
+
+    {% if deployments %}
+        <ol class="timeline">
+            {% for deployment in deployments %}
+                {% set operation = operations[deployment.commit] ?? null %}
+                <li>
+                    <div class="timeline-head">
+                        <h3>{{ deployment.label }}{% if loop.first %} <span class="tag">Version actuelle</span>{% endif %}</h3>
+                        <span class="muted">{{ deployment.date|date('d/m/Y H:i') }}</span>
+                    </div>
+                    <p><code>{{ deployment.commit|slice(0, 7) }}</code> {{ deployment.message }}</p>
+                    <p class="muted">
+                        {% if operation %}Par {{ operation.author }}. <a href="{{ path('site_operation', {id: operation.id}) }}">Voir le journal</a>
+                        {% else %}Fait hors de l’administration (deploy.sh ou ligne de commande).{% endif %}
+                    </p>
+                    {% if deployment.commits %}
+                        <details>
+                            <summary>{{ deployment.commits|length }}{% if deployment.commits|length == 50 %} derniers{% endif %} commit{{ deployment.commits|length > 1 ? 's' }} ajouté{{ deployment.commits|length > 1 ? 's' }}</summary>
+                            {% include 'sites/_commits.html.twig' with {commits: deployment.commits} %}
+                        </details>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+    {% else %}
+        <p class="muted empty-line">Ce site n’a pas d’historique Git.</p>
+    {% endif %}
+</section>
+{% endblock %}

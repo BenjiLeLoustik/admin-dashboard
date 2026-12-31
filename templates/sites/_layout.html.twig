@@ -1,0 +1,33 @@
+{# Shell of the pages of a site: tabs. A page sets "tab" and fills the block "tab_content". #}
+{% extends 'admin.html.twig' %}
+
+{% set page = 'sites' %}
+
+{% block crumb %}<a href="{{ path('site_index') }}">Sites</a>{% endblock %}
+{% block heading %}{{ site.domain }}{% endblock %}
+{% block actions %}<a class="secondary" href="{{ site.url }}" target="_blank" rel="noopener noreferrer">Ouvrir {% include '_icon.html.twig' with {name: 'external'} %}</a>{% endblock %}
+
+{% block content %}
+<nav class="tabs" aria-label="{{ site.domain }}">
+    {% for name, link in {
+        overview: {label: 'Vue d’ensemble', route: 'site_show'},
+        deployments: {label: 'Déploiements', route: 'site_deployments'},
+        commands: {label: 'Commandes', route: 'site_commands'},
+        database: {label: 'Base de données', route: 'site_database_index'},
+        logs: {label: 'Journaux', route: 'site_logs'},
+        env: {label: 'Configuration', route: 'site_env'},
+    } %}
+        <a href="{{ path(link.route, {domain: site.domain}) }}"{% if tab|default('') == name %} aria-current="page"{% endif %}>{{ link.label }}</a>
+    {% endfor %}
+</nav>
+
+{% if active|default(null) %}
+    <p class="notice" role="status">{{ active.type.label }} en cours. <a href="{{ path('site_operation', {id: active.id}) }}">Suivre l’opération</a></p>
+{% endif %}
+{% if missing|default([]) %}
+    <p class="notice" role="status">Variables à renseigner pour que le site démarre : {% for name in missing %}<code>{{ name }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.{% if tab|default('') != 'env' %} <a href="{{ path('site_env', {domain: site.domain}) }}">Ouvrir la configuration</a>{% endif %}</p>
+{% endif %}
+{% if error|default(null) %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+{% block tab_content %}{% endblock %}
+{% endblock %}

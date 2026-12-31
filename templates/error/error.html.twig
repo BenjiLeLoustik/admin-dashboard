@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+<main class="single">
+    <div class="single-card">
+        {% include '_brand.html.twig' %}
+        <h1>{{ title }}</h1>
+        <p class="muted">{{ message }} (erreur {{ status }})</p>
+        <a class="primary" href="{{ path('dashboard_index') }}">Aller au tableau de bord</a>
+    </div>
+</main>
+{% endblock %}

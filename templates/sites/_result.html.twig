@@ -1,0 +1,17 @@
+{# result: App\Site\Database\QueryResult, in a .card.flush #}
+{% if result.columns %}
+    <div class="data-scroll" tabindex="0" role="region" aria-label="Lignes">
+        <table class="data">
+            <thead><tr>{% for column in result.columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr></thead>
+            <tbody>
+                {% for row in result.rows %}
+                    <tr>{% for value in row %}{% if value is null %}<td class="null">NULL</td>{% else %}<td title="{{ value }}">{{ value }}</td>{% endif %}{% endfor %}</tr>
+                {% else %}
+                    <tr><td colspan="{{ result.columns|length }}" class="muted">Aucune ligne</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <p class="empty-line">Requête exécutée. Lignes modifiées : {{ result.affected }}</p>
+{% endif %}

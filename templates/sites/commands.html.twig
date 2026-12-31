@@ -1,0 +1,40 @@
+{% extends 'sites/_layout.html.twig' %}
+
+{% set tab = 'commands' %}
+
+{% block tab_content %}
+<div class="stack">
+    <section class="card">
+        <h2>Lancer une commande</h2>
+        <form method="post" class="fields spaced">
+            <input type="hidden" name="_token" value="{{ csrf_token('site') }}">
+            <div class="field">
+                <label for="command">Commande</label>
+                <div class="command-line">
+                    <input type="text" id="command" name="command" value="{{ command }}" maxlength="{{ maxLength }}" placeholder="{{ site.neophp ? 'neo route:list' : 'git status' }}" aria-describedby="command-help" autocapitalize="none" autocomplete="off" spellcheck="false" required autofocus>
+                    <button type="submit" class="primary" data-busy="Lancement…"{% if active %} disabled{% endif %}>Lancer</button>
+                </div>
+                <p class="muted" id="command-help">Commence par neo, composer, git ou php. Elle s’exécute dans {{ site.path }} et ne peut pas poser de question. Elle reste dans l’historique : n’y écris pas de mot de passe.</p>
+            </div>
+        </form>
+
+        <h3 class="shortcuts-title">Raccourcis</h3>
+        <div class="shortcuts">
+            {% for shortcut in site.neophp
+                ? ['neo list', 'neo doctor', 'neo route:list', 'neo migration:status', 'neo cache:clear', 'composer show', 'git status']
+                : ['composer show', 'git status', 'git log -10 --oneline'] %}
+                <form method="post">
+                    <input type="hidden" name="_token" value="{{ csrf_token('site') }}">
+                    <input type="hidden" name="command" value="{{ shortcut }}">
+                    <button type="submit" class="secondary code"{% if active %} disabled{% endif %}>{{ shortcut }}</button>
+                </form>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="card flush">
+        <div class="card-head"><h2>Commandes lancées</h2></div>
+        {% include 'sites/_operations.html.twig' with {domains: false} %}
+    </section>
+</div>
+{% endblock %}
