@@ -1,0 +1,30 @@
+{
+    "name": "neophp/admin",
+    "description": "Control center of the neophp.fr VPS.",
+    "type": "project",
+    "license": "proprietary",
+    "keywords": [
+        "neophp",
+        "skeleton",
+        "framework"
+    ],
+    "require": {
+        "php": ">=8.2",
+        "neophp/framework": "^2.0",
+        "twig/twig": "^3.32"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "scripts": {
+        "neo:install": "@php vendor/bin/neo install",
+        "post-create-project-cmd": "@neo:install"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

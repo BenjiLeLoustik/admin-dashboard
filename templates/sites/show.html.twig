@@ -1,0 +1,89 @@
+{% extends 'sites/_layout.html.twig' %}
+
+{% set tab = 'overview' %}
+
+{% block scripts %}
+    {{ parent() }}
+    <script type="module" src="{{ asset('js/sites.js') }}"></script>
+{% endblock %}
+
+{% block tab_content %}
+<div class="columns main-side">
+    <div class="stack">
+        <section class="card">
+            <h2>Gestion</h2>
+            <div class="rows">
+                {% if site.updatable %}
+                    <form method="post" action="{{ path('site_update', {domain: site.domain}) }}" class="row">
+                        <input type="hidden" name="_token" value="{{ csrf_token('site') }}">
+                        <div>
+                            <h3>Mettre à jour le code</h3>
+                            <p class="muted">Récupère la branche {{ site.branch }} et installe les dépendances{% if site.neophp %}, puis compile les assets et vide le cache{% endif %}.</p>
+                            {% if site.neophp %}
+                                <label class="check"><input type="checkbox" name="migrations" value="1"> Lancer aussi les migrations</label>
+                            {% endif %}
+                        </div>
+                        <button type="submit" class="primary" data-busy="Lancement…"{% if active %} disabled{% endif %}>Mettre à jour</button>
+                    </form>
+                {% endif %}
+
+                {% if site.neophp %}
+                    <form method="post" action="{{ path('site_migrate', {domain: site.domain}) }}" class="row">
+                        <input type="hidden" name="_token" value="{{ csrf_token('site') }}">
+                        <div>
+                            <h3>Base de données</h3>
+                            <p class="muted">Crée la base si elle n’existe pas, puis lance les migrations.</p>
+                        </div>
+                        <button type="submit" class="secondary" data-busy="Lancement…"{% if active %} disabled{% endif %}>Lancer les migrations</button>
+                    </form>
+                {% endif %}
+
+                {% if not site.protected %}
+                    <div class="row">
+                        <div>
+                            <h3>Supprimer le site</h3>
+                            <p class="muted">Le site ne répondra plus. Son dossier va dans la corbeille du serveur et sa base est conservée.</p>
+                        </div>
+                        <button type="button" class="secondary destructive" data-dialog="delete-dialog"{% if active %} disabled{% endif %}>Supprimer…</button>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="card flush">
+            <div class="card-head"><h2>Dernières opérations</h2></div>
+            {% include 'sites/_operations.html.twig' with {domains: false} %}
+        </section>
+    </div>
+
+    <section class="card" data-check="{{ path('site_check', {domain: site.domain}) }}">
+        <h2>Informations</h2>
+        <dl class="facts stacked">
+            <div><dt>État</dt><dd data-result="online"><span class="muted">Vérification…</span></dd></div>
+            <div><dt>Code</dt><dd data-result="version"><span class="muted">Vérification…</span></dd></div>
+            <div><dt>Dépôt</dt><dd>{{ site.repository ?? 'Aucun' }}</dd></div>
+            <div><dt>Branche</dt><dd>{{ site.branch ?? '–' }}</dd></div>
+            <div><dt>Dernier commit</dt><dd>{% if site.commit %}{{ site.message }}<br><span class="muted">{{ site.commit|slice(0, 7) }}, {{ site.committedAt|date('d/m/Y H:i') }}</span>{% else %}–{% endif %}</dd></div>
+            <div><dt>Dossier</dt><dd>{{ site.path }}</dd></div>
+        </dl>
+    </section>
+</div>
+
+{% if not site.protected %}
+    <dialog id="delete-dialog" aria-labelledby="delete-title">
+        <h2 id="delete-title">Supprimer {{ site.domain }} ?</h2>
+        <p class="muted">Le site ne répondra plus. Pour le récupérer, il faudra ressortir son dossier de la corbeille (.trash) sur le serveur.</p>
+        <form method="post" action="{{ path('site_delete', {domain: site.domain}) }}" class="fields">
+            <input type="hidden" name="_token" value="{{ csrf_token('site') }}">
+            <div class="field">
+                <label for="confirmation">Écris {{ site.domain }} pour confirmer</label>
+                <input type="text" id="confirmation" name="confirmation" autocapitalize="none" autocomplete="off" spellcheck="false" required autofocus>
+            </div>
+            <div class="dialog-actions">
+                <button type="button" class="secondary" data-close>Annuler</button>
+                <button type="submit" class="danger" data-busy="Suppression…">Supprimer le site</button>
+            </div>
+        </form>
+    </dialog>
+{% endif %}
+{% endblock %}

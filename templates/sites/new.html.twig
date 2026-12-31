@@ -1,0 +1,55 @@
+{% extends 'admin.html.twig' %}
+
+{% set page = 'sites' %}
+
+{% block crumb %}<a href="{{ path('site_index') }}">Sites</a>{% endblock %}
+{% block heading %}Nouveau site{% endblock %}
+
+{% block content %}
+{% if not canCreate %}
+    <div class="error" role="alert">
+        <p>PHP ne peut pas écrire dans {{ wildcardPath }}. Lance ceci une fois sur le serveur, puis recharge la page :</p>
+        <pre>sudo install -d -o www-data -g www-data {{ wildcardPath }}</pre>
+    </div>
+{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+<div class="columns main-side">
+    <form method="post" class="card fields">
+        <input type="hidden" name="_token" value="{{ csrf_token('site') }}">
+
+        <div class="field">
+            <label for="name">Sous-domaine</label>
+            <div class="suffixed">
+                <input type="text" id="name" name="name" value="{{ values.name }}" placeholder="blog" autocapitalize="none" autocomplete="off" spellcheck="false" required>
+                <span>.{{ domain }}</span>
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="repository">Dépôt GitHub</label>
+            <input type="text" id="repository" name="repository" value="{{ values.repository }}" placeholder="user/repo" aria-describedby="repository-help" autocapitalize="none" autocomplete="off" spellcheck="false" required>
+            <p class="muted" id="repository-help">Un dépôt public : user/repo ou son adresse complète.</p>
+        </div>
+
+        <div class="field">
+            <label for="branch">Branche (facultatif)</label>
+            <input type="text" id="branch" name="branch" value="{{ values.branch }}" aria-describedby="branch-help" autocapitalize="none" autocomplete="off" spellcheck="false">
+            <p class="muted" id="branch-help">Vide : la branche par défaut du dépôt.</p>
+        </div>
+
+        <div><button type="submit" class="primary" data-busy="Vérification du dépôt…"{% if not canCreate %} disabled{% endif %}>Créer le site</button></div>
+    </form>
+
+    <section class="card">
+        <h2>Déroulement</h2>
+        <ol class="steps">
+            <li>Le code est copié depuis GitHub.</li>
+            <li>Composer installe les dépendances.</li>
+            <li>Un .env.local de production est créé si c’est un projet NeoPHP.</li>
+            <li>Tu renseignes la base de données, puis tu lances les migrations.</li>
+        </ol>
+        <p class="muted empty-line">L’installation exécute le code du dépôt sur ton serveur : n’ajoute que des dépôts de confiance.</p>
+    </section>
+</div>
+{% endblock %}

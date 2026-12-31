@@ -1,0 +1,47 @@
+{% extends 'admin.html.twig' %}
+
+{% set page = 'sites' %}
+{% set icons = {good: '✓', warning: '!', critical: '×', unknown: '…'} %}
+
+{% block crumb %}{% if site %}<a href="{{ path('site_show', {domain: site.domain}) }}">{{ site.domain }}</a>{% else %}<a href="{{ path('site_index') }}">Sites</a>{% endif %}{% endblock %}
+{% block heading %}{{ operation.type.label }}{% endblock %}
+
+{% block scripts %}
+    {{ parent() }}
+    {% if operation.status.isActive %}<script type="module" src="{{ asset('js/operation.js') }}"></script>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="stack">
+    <section class="card verdict" aria-label="Résultat">
+        <div class="verdict-main">
+            <span class="badge {{ operation.status.level }}" aria-hidden="true">{{ icons[operation.status.level] }}</span>
+            <div>
+                <h2 role="status">{{ operation.status.label }}</h2>
+                <p class="muted">{{ operation.domain }}</p>
+                {% if operation.command %}<p><code>{{ operation.command }}</code></p>{% endif %}
+            </div>
+        </div>
+        {% if operation.type.value == 'command' and operation.status.value == 'running' %}
+            <form method="post" action="{{ path('site_operation_stop', {id: operation.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('site') }}">
+                <button type="submit" class="secondary destructive" data-busy="Arrêt…">Arrêter la commande</button>
+            </form>
+        {% endif %}
+        <p class="muted meta">Lancée le {{ operation.createdAt|date('d/m/Y à H:i:s') }}{% if operation.finishedAt %}<br>Finie le {{ operation.finishedAt|date('d/m/Y à H:i:s') }}{% endif %}</p>
+    </section>
+
+    {% if operation.type.value == 'create' and operation.status.value == 'success' and site and site.neophp %}
+        <p class="notice">Le code est en place. Renseigne maintenant la base de données dans <a href="{{ path('site_env', {domain: site.domain}) }}">la configuration</a>, puis lance les migrations depuis <a href="{{ path('site_show', {domain: site.domain}) }}">la page du site</a>.</p>
+    {% endif %}
+
+    {% if operation.toCommit %}
+        <section class="card">
+            <h2>{% if commits %}Commits installés{% elseif operation.fromCommit == operation.toCommit %}Le code était déjà à jour{% else %}Version installée{% endif %}</h2>
+            {% if commits %}{% include 'sites/_commits.html.twig' %}{% else %}<p class="empty-line"><code>{{ operation.toCommit|slice(0, 7) }}</code></p>{% endif %}
+        </section>
+    {% endif %}
+
+    <pre class="log" id="log" tabindex="0" role="region" aria-label="Journal" data-status="{{ operation.status.value }}" data-url="{{ path('site_operation_log', {id: operation.id}) }}">{{ log }}</pre>
+</div>
+{% endblock %}

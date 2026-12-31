@@ -1,0 +1,38 @@
+{% set icons = {good: '✓', warning: '!', critical: '×', unknown: '?'} %}
+<section class="card verdict" aria-label="État du serveur">
+    <div class="verdict-main">
+        <span class="badge {{ server.level.value }}" aria-hidden="true">{{ icons[server.level.value] }}</span>
+        <div>
+            <h2>{{ server.summary }}</h2>
+            <p class="muted">{{ server.name }}</p>
+        </div>
+    </div>
+    <p class="muted meta">Mesuré à {{ server.readAt|date('H:i:s') }}<br>Actualisé toutes les 5 secondes</p>
+</section>
+
+<section class="gauges" aria-label="Ressources">
+    {% for gauge in server.gauges %}
+        <article class="card">
+            <div class="gauge-head">
+                <h2>{{ gauge.label }}</h2>
+                {% include '_badge.html.twig' with {level: gauge.level.value, label: gauge.level.label} %}
+            </div>
+            <p class="value">{% if gauge.percent is null %}–{% else %}{{ gauge.percent|round }}<small> %</small>{% endif %}</p>
+            <div class="track {{ gauge.level.value }}" aria-hidden="true"><i style="width: {{ (gauge.percent ?? 0)|round(1) }}%"></i></div>
+            <p class="detail">{{ gauge.detail }}</p>
+        </article>
+    {% endfor %}
+</section>
+
+<div class="columns">
+    {% for title, facts in server.panels %}
+        <section class="card">
+            <h2>{{ title }}</h2>
+            <dl class="facts">
+                {% for label, value in facts %}
+                    <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+                {% endfor %}
+            </dl>
+        </section>
+    {% endfor %}
+</div>

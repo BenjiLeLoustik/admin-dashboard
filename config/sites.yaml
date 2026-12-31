@@ -1,0 +1,8 @@
+# Sites of the VPS (key sites): same directories as deploy.sh. The values are in .env / .env.local.
+domain: '%env(SITES_DOMAIN)%'
+# neophp.fr
+main_path: '%env(SITES_MAIN_PATH)%'
+# xxxx.neophp.fr, one directory per site
+wildcard_path: '%env(SITES_WILDCARD_PATH)%'
+# PHP of the command line, used by the operations (not php-fpm)
+php_binary: '%env(SITES_PHP)%'

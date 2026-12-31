@@ -1,0 +1,56 @@
+{% extends 'admin.html.twig' %}
+
+{% set page = 'dashboard' %}
+{# The checks of the sites need the password typed during this session, see SiteController #}
+{% set checks = is_granted('IS_AUTHENTICATED_FULLY') %}
+
+{% block heading %}Tableau de bord{% endblock %}
+
+{% block scripts %}
+    {{ parent() }}
+    <script type="module" src="{{ asset('js/dashboard.js') }}"></script>
+    {% if checks %}<script type="module" src="{{ asset('js/sites.js') }}"></script>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="stack">
+    <p id="stale" class="error" role="alert" hidden>Le serveur ne répond plus. Les valeurs affichées ne sont plus à jour, nouvel essai en cours.</p>
+    <div class="stack" id="status" data-url="{{ path('dashboard_status') }}">
+        {% include 'dashboard/_status.html.twig' %}
+    </div>
+
+    <div class="columns">
+        <section class="card flush">
+            <div class="card-head">
+                <h2>Sites</h2>
+                <a href="{{ path('site_index') }}">Tous les sites</a>
+            </div>
+            {% if sites %}
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th scope="col">Site</th>{% if checks %}<th scope="col">État</th><th scope="col">Code</th>{% endif %}</tr></thead>
+                        <tbody>
+                            {% for site in sites %}
+                                <tr{% if checks %} data-check="{{ path('site_check', {domain: site.domain}) }}"{% endif %}>
+                                    <th scope="row"><a href="{{ path('site_show', {domain: site.domain}) }}">{{ site.domain }}</a></th>
+                                    {% if checks %}
+                                        <td data-result="online"><span class="muted">Vérification…</span></td>
+                                        <td data-result="version"><span class="muted">Vérification…</span></td>
+                                    {% endif %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="muted empty-line">Aucun site sur ce serveur. <a href="{{ path('site_new') }}">Créer un site</a></p>
+            {% endif %}
+        </section>
+
+        <section class="card flush">
+            <div class="card-head"><h2>Dernières opérations</h2></div>
+            {% include 'sites/_operations.html.twig' with {domains: true} %}
+        </section>
+    </div>
+</div>
+{% endblock %}

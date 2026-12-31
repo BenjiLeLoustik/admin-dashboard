@@ -1,0 +1,4 @@
+"Invalid credentials.": "Email ou mot de passe incorrect."
+"Invalid CSRF token.": "La page a expiré. Réessaie de te connecter."
+"Too many failed login attempts, please try again in {minutes} minute(s).": "Trop de tentatives. Réessaie dans {minutes} min."
+"Full authentication is required to access this resource.": "Connecte-toi pour continuer."

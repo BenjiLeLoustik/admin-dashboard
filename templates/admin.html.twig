@@ -1,0 +1,59 @@
+{# Shell of every private page: sidebar, header, scrollable content.
+   A page extends it and sets "page" (current menu entry). Blocks: "heading", "content",
+   and if needed "crumb" (link to the parent page) and "actions" (buttons of the header). #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ block('heading') }} · {{ parent() }}{% endblock %}
+
+{% block scripts %}<script type="module" src="{{ asset('js/admin.js') }}"></script>{% endblock %}
+
+{% block body %}
+<div class="shell">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="{{ path('dashboard_index') }}">{% include '_brand.html.twig' %} {{ config('framework.app.name') }}</a>
+
+        <nav aria-label="Menu principal">
+            <ul>
+                <li>
+                    <a href="{{ path('dashboard_index') }}"{% if page|default('') == 'dashboard' %} aria-current="page"{% endif %}>
+                        {% include '_icon.html.twig' with {name: 'dashboard'} %} Tableau de bord
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ path('site_index') }}"{% if page|default('') == 'sites' %} aria-current="page"{% endif %}>
+                        {% include '_icon.html.twig' with {name: 'site'} %} Sites
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="account">
+            <span class="avatar" aria-hidden="true">{{ app_user().email|first|upper }}</span>
+            <span class="email" title="{{ app_user().email }}">{{ app_user().email }}</span>
+            <form method="post" action="{{ logout_path() }}">
+                <button type="submit" class="icon-button" aria-label="Se déconnecter" title="Se déconnecter">{% include '_icon.html.twig' with {name: 'logout'} %}</button>
+            </form>
+        </div>
+    </aside>
+    <div class="backdrop" id="backdrop"></div>
+
+    <header class="header">
+        <button type="button" class="icon-button menu-button" id="menu-button" aria-controls="sidebar" aria-expanded="false" aria-label="Menu">
+            {% include '_icon.html.twig' with {name: 'menu'} %}
+        </button>
+        <div class="heading">
+            {% if block('crumb') is defined %}<nav class="crumb" aria-label="Fil d’Ariane">{{ block('crumb') }}</nav>{% endif %}
+            <h1>{% block heading %}{% endblock %}</h1>
+        </div>
+        <div class="header-actions">{% block actions %}{% endblock %}</div>
+    </header>
+
+    <main class="content" tabindex="0">
+        <div class="content-inner">
+            {% for message in flashes('success') %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+            {% for message in flashes('danger') %}<p class="error" role="alert">{{ message }}</p>{% endfor %}
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+</div>
+{% endblock %}

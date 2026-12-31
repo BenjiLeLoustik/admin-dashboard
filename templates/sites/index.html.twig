@@ -1,0 +1,49 @@
+{% extends 'admin.html.twig' %}
+
+{% set page = 'sites' %}
+
+{% block heading %}Sites{% endblock %}
+
+{% block actions %}<a class="primary" href="{{ path('site_new') }}">{% include '_icon.html.twig' with {name: 'plus'} %} Nouveau site</a>{% endblock %}
+
+{% block scripts %}
+    {{ parent() }}
+    <script type="module" src="{{ asset('js/sites.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+{% if sites %}
+    <section class="card flush">
+        <div class="card-head"><h2>{{ sites|length }} site{{ sites|length > 1 ? 's' }}</h2></div>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr><th scope="col">Site</th><th scope="col">État</th><th scope="col">Code</th><th scope="col" class="wide-only">Branche</th><th scope="col" class="wide-only">Dernier commit</th></tr>
+                </thead>
+                <tbody>
+                    {% for site in sites %}
+                        <tr data-check="{{ path('site_check', {domain: site.domain}) }}">
+                            <th scope="row"><a href="{{ path('site_show', {domain: site.domain}) }}">{{ site.domain }}</a><span class="sub">{{ site.repository ? site.repository|replace({'https://github.com/': '', '.git': ''}) : 'Sans dépôt Git' }}</span></th>
+                            <td data-result="online"><span class="muted">Vérification…</span></td>
+                            <td data-result="version"><span class="muted">Vérification…</span></td>
+                            <td class="wide-only">{{ site.branch ?? '–' }}</td>
+                            <td class="wide-only">
+                                {% if site.commit %}
+                                    <span class="commit" title="{{ site.message }}">{{ site.message }}</span>
+                                    <span class="sub">{{ site.committedAt|date('d/m/Y H:i') }}</span>
+                                {% else %}–{% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% else %}
+    <section class="card empty">
+        <h2>Aucun site sur ce serveur</h2>
+        <p class="muted">Crée ton premier site depuis un dépôt GitHub : l’administration installe le code et ses dépendances.</p>
+        <a class="primary" href="{{ path('site_new') }}">{% include '_icon.html.twig' with {name: 'plus'} %} Nouveau site</a>
+    </section>
+{% endif %}
+{% endblock %}
